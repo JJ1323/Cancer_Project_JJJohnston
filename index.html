@@ -15,7 +15,7 @@
 <header class="top"><div class="brand"><span>✳</span>Cancer Care Toolkit</div><div class="pill">A practical companion for care conversations</div></header>
 <section class="hero"><div class="eyebrow">Information • Preparation • Support</div><h1>One step at a time.</h1><p>A calm place to prepare for appointments, keep track of questions, and find established cancer information and support organizations.</p></section>
 <div class="layout"><nav class="nav" aria-label="Toolkit sections">
-<button class="active" data-page="prepare">Appointment prep</button><button data-page="resources">Trusted resources</button><button data-page="tracker">Symptom note</button></nav>
+<button class="active" data-page="prepare">Appointment prep</button><button data-page="directory">Cancer directory</button><button data-page="resources">Trusted resources</button><button data-page="tracker">Symptom note</button></nav>
 <main>
 <section class="panel active" id="prepare"><div class="card"><h2>Getting ready for a visit</h2><p class="sub">Tap the items you want to bring. Your checklist stays on this device.</p><div class="cols"><div><h3>Bring along</h3>
 <label class="check"><input type="checkbox" data-check="0"><span>Pathology, diagnostic, and lab reports</span></label><label class="check"><input type="checkbox" data-check="1"><span>Imaging files or instructions for getting them sent</span></label><label class="check"><input type="checkbox" data-check="2"><span>Current medication and supplement list</span></label><label class="check"><input type="checkbox" data-check="3"><span>Insurance card, photo ID, and payment information</span></label><label class="check"><input type="checkbox" data-check="4"><span>Notebook or a way to record answers</span></label><label class="check"><input type="checkbox" data-check="5"><span>A friend or family member for support</span></label>
@@ -25,6 +25,7 @@
 <section class="panel" id="resources"><div class="card"><h2>Established cancer information & support</h2><p class="sub">A starter collection of national organizations. Explore their sites for information that fits your situation.</p>
 <div class="resource"><div><b>National Cancer Institute</b><p>Federal cancer information, treatment topics, clinical trials, and support resources.</p></div><a href="https://www.cancer.gov/about-cancer" target="_blank" rel="noopener noreferrer">Visit ↗</a></div><div class="resource"><div><b>American Cancer Society</b><p>Cancer information, patient support programs, and services.</p></div><a href="https://www.cancer.org/" target="_blank" rel="noopener noreferrer">Visit ↗</a></div><div class="resource"><div><b>CancerCare</b><p>Professional counseling, support groups, education, and financial assistance.</p></div><a href="https://www.cancercare.org/" target="_blank" rel="noopener noreferrer">Visit ↗</a></div><div class="resource"><div><b>Cancer Support Community</b><p>Support groups, educational workshops, and community programs.</p></div><a href="https://www.cancersupportcommunity.org/" target="_blank" rel="noopener noreferrer">Visit ↗</a></div><div class="resource"><div><b>National Coalition for Cancer Survivorship</b><p>Resources for navigating care and survivorship.</p></div><a href="https://canceradvocacy.org/" target="_blank" rel="noopener noreferrer">Visit ↗</a></div>
 <div class="notice" style="margin-top:18px">These links are a starting point, not a complete directory or a substitute for advice from your care team. Ask your clinic which resources are appropriate for you.</div></div></section>
+<section class="panel" id="directory"><div class="card"><h2>Cancer type resource directory</h2><p class="sub"><span id="resourceCount">Loading workbook resources…</span> Search cancer types or organization names to find links from the supplied workbook.</p><div class="field"><label for="resourceSearch">Search the directory</label><input id="resourceSearch" type="search" placeholder="Try breast cancer or National Cancer Institute"></div><div id="directoryResults" aria-live="polite"></div><div class="notice" style="margin-top:18px">These links are provided as listed in the project workbook. They are educational starting points, not medical advice. Confirm information with your care team.</div></div></section>
 <section class="panel" id="tracker"><div class="card"><h2>Symptom note for your care team</h2><p class="sub">Record a note to help you remember what to discuss. It is saved only in this browser on this device.</p>
 <div class="cols"><div class="field"><label for="date">Date</label><input id="date" type="date"></div><div class="field"><label for="symptom">Symptom</label><select id="symptom"><option>Fatigue</option><option>Nausea</option><option>Pain</option><option>Appetite change</option><option>Sleep change</option><option>Fever</option><option>Other</option></select></div></div>
 <div class="field"><label for="severity">How much is it affecting you? <span id="severityValue">5</span> / 10</label><input id="severity" type="range" min="1" max="10" value="5"></div>
@@ -36,6 +37,23 @@
 <script>
 const buttons=[...document.querySelectorAll('.nav button')],panels=[...document.querySelectorAll('.panel')];
 buttons.forEach(b=>b.addEventListener('click',()=>{buttons.forEach(x=>x.classList.toggle('active',x===b));panels.forEach(p=>p.classList.toggle('active',p.id===b.dataset.page))}));
+const directoryResults=document.getElementById('directoryResults'),resourceSearch=document.getElementById('resourceSearch'),resourceCount=document.getElementById('resourceCount');
+let workbookResources=[];
+function renderDirectory(){
+ const q=resourceSearch.value.trim().toLocaleLowerCase();
+ const groups=new Map();
+ workbookResources.forEach(item=>{
+  if(!item.type.toLocaleLowerCase().includes(q)&&!item.organization.toLocaleLowerCase().includes(q))return;
+  if(!groups.has(item.type))groups.set(item.type,[]);
+  groups.get(item.type).push(item);
+ });
+ const names=[...groups.keys()].sort((a,b)=>a.localeCompare(b));
+ directoryResults.innerHTML=names.length?names.map(type=>'<details class="question"><summary><b>'+escapeHtml(type)+'</b><span> · '+groups.get(type).length+' resources</span></summary>'+groups.get(type).map(item=>'<div class="resource"><div><b>'+escapeHtml(item.organization)+'</b></div><a href="'+escapeAttr(item.website)+'" target="_blank" rel="noopener noreferrer">Visit ↗</a></div>').join('')+'</details>').join(''):'<p class="sub">No matches. Try another cancer type or organization.</p>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function escapeAttr(s){return escapeHtml(s)}
+resourceSearch.addEventListener('input',renderDirectory);
+fetch('./resources.json').then(r=>{if(!r.ok)throw new Error('Could not load resources');return r.json()}).then(data=>{workbookResources=data;resourceCount.textContent=data.length+' organization links across '+new Set(data.map(x=>x.type)).size+' cancer types.';renderDirectory()}).catch(()=>{resourceCount.textContent='Workbook resources could not be loaded. Please refresh or run this site through a local web server.'});
 const checks=[...document.querySelectorAll('[data-check]')], checkKey='cancer-toolkit-checks';
 try{const saved=JSON.parse(localStorage.getItem(checkKey)||'[]');checks.forEach((c,i)=>c.checked=!!saved[i])}catch{}
 checks.forEach(c=>c.addEventListener('change',()=>{localStorage.setItem(checkKey,JSON.stringify(checks.map(x=>x.checked)));document.getElementById('checkSaved').textContent='Checklist saved on this device.'}));
