@@ -1,10 +1,10 @@
 # Cancer Care Toolkit
 
-A small, shareable patient education website built for GitHub Pages. It includes an appointment preparation checklist, links to established cancer information and support organizations, and a private symptom note stored in the visitor's browser.
+A shareable patient education website built for GitHub Pages. It includes appointment preparation, a searchable directory of cancer type resources, established general support links, and a symptom note saved in the visitor's browser.
 
-## Run it
+## Run it locally
 
-Open `index.html` in a browser, or serve this folder locally:
+Serve this folder so the directory can load its JSON data:
 
 ```sh
 python -m http.server 8000
@@ -18,10 +18,10 @@ The repository includes a GitHub Actions workflow for GitHub Pages. In the repos
 
 https://jj1323.github.io/Cancer_Project_JJJohnston/
 
-The site is static and has no sign-in or server. Checklist and symptom note data stay in the visitor's own browser and do not sync or transmit.
+The site is static and has no sign-in or server. The checklist and symptom note stay in each visitor's browser and do not sync or transmit.
 
-## About the resource directory
+## Cancer resource directory
 
-The original notebooks refer to an uploaded Excel workbook that is not included in this repository. The website therefore provides a starter set of national resources, not the notebook's full diagnosis-specific directory. Add the source workbook and verify its contents before presenting a complete directory.
+The searchable directory is based on the supplied `Cancer Types.xlsx` workbook and includes 190 cancer type categories and 385 organization links. The source data is in [resources.json](resources.json). Organization links are presented as listed in the workbook; users should confirm information with their care team.
 
 This project shares general education and preparation information. It does not provide medical advice or replace a care team's guidance.
