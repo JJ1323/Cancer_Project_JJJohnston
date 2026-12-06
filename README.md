@@ -18,9 +18,15 @@ The portal uses the SMART on FHIR JavaScript client and SMART App Launch authori
 
 Each connected provider is queried for up to 100 records per resource. Appointments and medication requests are combined with results from providers connected in the same browser tab. The SMART authorization is provider-mediated; this static website does not create a separate username or password account. Patient identity and record matching across organizations must be confirmed by the patient.
 
+## Secure one-time QR sharing
+
+The **Share records** page creates an encrypted FHIR Bundle and a one-time QR link for a chosen provider. The browser encrypts the patient profile, available appointments, medication requests, observations, diagnostic reports, and locally saved symptom entries with AES-GCM. The decryption key stays in the URL fragment; only ciphertext is sent to the share service. The link can be opened once and expires after 10 minutes. The provider's browser decrypts the bundle and can download its FHIR JSON; it does not automatically write records into the provider's EHR. Anyone with the QR can access the share before it is opened, so show it directly to the intended provider.
+
+The sharing service is a Cloudflare Worker backed by a SQLite Durable Object. To deploy it, follow [share-worker/README.md](share-worker/README.md), then enter the deployed Worker URL in the portal's **Secure share service URL** field. GitHub Pages does not provide an API runtime, so this separate deployment is required for sharing. The worker's `ALLOWED_ORIGIN` must match the portal's origin.
+
 ## Prototype and privacy limits
 
-This is a browser-only prototype, not a production patient portal. Symptom notes are stored in browser local storage. Clinical records fetched from providers are temporarily cached in session storage to survive the provider authorization redirect and combine multiple provider records in the current tab; use **Clear this session** to remove them. Nothing syncs across devices. Do not use this prototype for real patient care or production protected health information without a security and privacy review, a suitable production architecture, and appropriate operational safeguards.
+This is a patient portal prototype, not a production clinical system. Symptom notes are stored in browser local storage. Clinical records fetched from providers are temporarily cached in session storage to survive the provider authorization redirect and combine multiple provider records in the current tab; use **Clear this session** to remove them. Nothing syncs across devices. End-to-end encryption and link expiry do not replace an organizational security and privacy review or operational safeguards. Do not use real patient information until the hosting arrangement and the complete sharing workflow have been reviewed and approved by the responsible organization.
 
 ## Publish
 
