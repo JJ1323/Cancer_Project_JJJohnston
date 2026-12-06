@@ -4,6 +4,10 @@ A patient education website for appointment preparation and cancer resources, wi
 
 The billing tracker lets patients manually record bills, insurance payments, due dates, payment history, and balances, with overdue filters and CSV export. Billing entries stay in browser local storage on the current device; they are not imported from providers or insurers and are not included in QR record shares.
 
+The medication tracker lets patients mark a prescription as reviewed and stores the verification timestamp on this device. A medication with a changed name, dose, route, or status needs a new verification. This is the patient's review record, not a clinician medication reconciliation.
+
+The reusable patient intake form can prefill blank demographic and insurance fields from connected Patient and Coverage resources. It includes contact and emergency-contact details, health history, and primary and secondary insurance. Patients can save it locally, print or save it as a PDF, or download a FHIR Bundle JSON. When saved, it is included with QuestionnaireResponse and Coverage resources in a provider's one-time QR share. The form is patient-entered and should be reviewed before each share; each clinic may require additional or different paperwork.
+
 ## Run locally
 
 Serve this folder so its JSON directory data can load:
@@ -16,13 +20,13 @@ Then visit http://localhost:8000.
 
 ## SMART on FHIR provider sign-in
 
-The portal uses the SMART on FHIR JavaScript client and SMART App Launch authorization. In **Sign in & providers**, enter a provider's FHIR base URL, a client ID registered for the deployed site, and an optional display name. The app requests a patient-context launch and read access to Patient, Appointment, MedicationRequest, Observation, and DiagnosticReport resources. A provider must support these resources and approve the application. Register the deployed URL as the app's redirect URI with each provider.
+The portal uses the SMART on FHIR JavaScript client and SMART App Launch authorization. In **Sign in & providers**, enter a provider's FHIR base URL, a client ID registered for the deployed site, and an optional display name. The app requests a patient-context launch and read access to Patient, Appointment, MedicationRequest, Observation, DiagnosticReport, Coverage, AllergyIntolerance, Condition, and Procedure resources. A provider must support these resources and approve the application. Register the deployed URL as the app's redirect URI with each provider.
 
 Each connected provider is queried for up to 100 records per resource. Appointments and medication requests are combined with results from providers connected in the same browser tab. The SMART authorization is provider-mediated; this static website does not create a separate username or password account. Patient identity and record matching across organizations must be confirmed by the patient.
 
 ## Secure one-time QR sharing
 
-The **Share records** page creates an encrypted FHIR Bundle and a one-time QR link for a chosen provider. The browser encrypts the patient profile, available appointments, medication requests, observations, diagnostic reports, and locally saved symptom entries with AES-GCM. The decryption key stays in the URL fragment; only ciphertext is sent to the share service. The link can be opened once and expires after 10 minutes. The provider's browser decrypts the bundle and can download its FHIR JSON; it does not automatically write records into the provider's EHR. Anyone with the QR can access the share before it is opened, so show it directly to the intended provider.
+The **Share records** page creates an encrypted FHIR Bundle and a one-time QR link for a chosen provider. The browser encrypts connected Patient and Coverage records, available appointments, medication requests, observations, diagnostic reports, locally saved symptom entries, medication verification timestamps, and a saved intake questionnaire with AES-GCM. The decryption key stays in the URL fragment; only ciphertext is sent to the share service. The link can be opened once and expires after 10 minutes. The provider's browser decrypts the bundle and can download its FHIR JSON; it does not automatically write records into the provider's EHR. Anyone with the QR can access the share before it is opened, so show it directly to the intended provider.
 
 The sharing service is a Cloudflare Worker backed by a SQLite Durable Object. To deploy it, follow [share-worker/README.md](share-worker/README.md), then enter the deployed Worker URL in the portal's **Secure share service URL** field. GitHub Pages does not provide an API runtime, so this separate deployment is required for sharing. The worker's `ALLOWED_ORIGIN` must match the portal's origin.
 
