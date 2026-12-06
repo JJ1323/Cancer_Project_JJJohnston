@@ -2,6 +2,8 @@
 
 A patient education website for appointment preparation and cancer resources, with a patient portal prototype for provider appointments, medication records, test results, and symptom tracking.
 
+The billing tracker lets patients manually record bills, insurance payments, due dates, payment history, and balances, with overdue filters and CSV export. Billing entries stay in browser local storage on the current device; they are not imported from providers or insurers and are not included in QR record shares.
+
 ## Run locally
 
 Serve this folder so its JSON directory data can load:
