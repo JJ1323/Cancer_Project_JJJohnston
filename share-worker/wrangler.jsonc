@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cancer-care-share",
+  "main": "index.js",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://jj1323.github.io"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "SHARES", "class_name": "ShareRecord" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ShareRecord"] }
+  ],
+  "ratelimits": [
+    {
+      "name": "SHARE_CREATE_LIMITER",
+      "namespace_id": "9381",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ]
+}
